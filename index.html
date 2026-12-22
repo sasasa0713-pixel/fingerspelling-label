@@ -441,7 +441,15 @@ function toMono(c){
 // 블루투스를 못 쓰는 환경이면 처음부터 이유를 보여 줌
 if (!window.isSecureContext) nbStatus("⚠ 파일로 열어서 블루투스가 막혀 있어요. https 주소로 열어 주세요.");
 else if (!navigator.bluetooth) nbStatus("⚠ 이 브라우저는 블루투스를 지원하지 않아요. 크롬으로 열어 주세요.");
-$("nbConnect").onclick = async () => { nbStatus("연결 시도 중…"); try { await nbConnect(); } catch(e) { nbStatus(e.message || String(e)); } };
+function nbErr(e){
+  const m = (e && (e.name + " " + e.message)) || String(e);
+  if (/globally disabled/i.test(m)) return "크롬에서 블루투스 기능이 꺼져 있어요. 주소창에 chrome://flags 입력 → 'Web Bluetooth' 검색 → Enabled. (" + m + ")";
+  if (/adapter not available/i.test(m)) return "블루투스를 쓸 수 없어요. ①태블릿 블루투스 켜기 ②설정 → 애플리케이션 → Chrome → 권한 → '근처 기기'와 '위치' 허용. (" + m + ")";
+  if (/cancel/i.test(m)) return "기기 선택을 취소했어요.";
+  if (/gesture/i.test(m)) return "버튼을 다시 한 번 눌러 주세요. (" + m + ")";
+  return m;
+}
+$("nbConnect").onclick = async () => { nbStatus("연결 시도 중…"); try { await nbConnect(); } catch(e) { nbStatus(nbErr(e)); } };
 $("nbPrint").onclick = async () => {
   const btn = $("nbPrint"); btn.disabled = true;
   let task = null;
@@ -468,7 +476,7 @@ $("nbPrint").onclick = async () => {
     await task.waitForFinished();
     nbStatus(`인쇄 완료 (${copies}장)`);
   } catch(e) {
-    console.error(e); nbStatus("인쇄 실패: " + (e.message || e));
+    console.error(e); nbStatus("인쇄 실패: " + nbErr(e));
   } finally {
     if (task) { try { await task.printEnd(); } catch(e) {} }
     btn.disabled = false;
