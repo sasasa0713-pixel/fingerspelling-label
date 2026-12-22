@@ -418,7 +418,7 @@ let nb = null;
 const nbStatus = t => { $("nbStatus").textContent = t; };
 async function nbConnect(){
   const NB = window.niimbluelib;
-  if (!NB || !NB.NiimbotBluetoothClient.isAvailable()) throw new Error("이 브라우저는 블루투스 인쇄를 지원하지 않아요. 안드로이드 크롬으로 열어 주세요.");
+  if (!NB || !navigator.bluetooth) throw new Error("이 브라우저는 블루투스 인쇄를 지원하지 않아요. 안드로이드 크롬으로 열어 주세요.");
   if (nb) { try { await nb.disconnect(); } catch(e) {} }
   nb = new NB.NiimbotBluetoothClient();
   nb.on("disconnect", () => { nb = null; nbStatus("연결 끊김"); $("nbConnect").textContent = "프린터 연결"; });
