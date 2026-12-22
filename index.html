@@ -50,13 +50,39 @@
     .size { margin:4px 0 8px; }
     .colR .card { margin-top:10px !important; }
   }
+  /* 스티커 제작존 디자인 */
+  :root { --ink:#33195e; --muted:#6a5a85; --line:#efe2c6; --accent:#3d2475; --pink:#ef7b8c; --blue:#93a6e3; --cream:#fcf7ea; }
+  body { background:var(--cream) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='420' height='420'><rect x='40' y='60' width='12' height='7' rx='2' fill='%23f47f8f' transform='rotate(25 46 63)'/><circle cx='130' cy='30' r='5' fill='%2393a6e3'/><rect x='300' y='40' width='14' height='6' rx='2' fill='%23f6c94a' transform='rotate(-30 307 43)'/><circle cx='380' cy='150' r='4' fill='%2387d3a4'/><path d='M220 130 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z' fill='%23f6c94a'/><rect x='60' y='250' width='12' height='6' rx='2' fill='%2387d3a4' transform='rotate(40 66 253)'/><circle cx='170' cy='330' r='6' fill='%23f2a7c3'/><rect x='330' y='300' width='13' height='6' rx='2' fill='%2393a6e3' transform='rotate(-15 336 303)'/><circle cx='260' cy='230' r='3.5' fill='%23b59ce6'/><path d='M30 380 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z' fill='%23f47f8f'/><circle cx='400' cy='400' r='4' fill='%23f6c94a'/></svg>") repeat; min-height:100vh; }
+  body::before, body::after { content:""; position:fixed; left:0; right:0; height:14px; z-index:5; pointer-events:none; }
+  body::before { top:0; background:var(--pink); }
+  body::after { bottom:0; background:var(--blue); }
+  main { padding-top:26px; padding-bottom:26px; }
+  h1, label.big, button, .size { font-family:"Jua", -apple-system, "Malgun Gothic", sans-serif; font-weight:400; }
+  h1 { font-size:34px; color:var(--ink); letter-spacing:0; display:flex; align-items:center; gap:8px; }
+  .medal { font-size:30px; }
+  .sub { color:var(--ink); font-size:15px; }
+  .sub b { color:var(--pink); }
+  .card { background:rgba(255,255,255,.92); border:2px solid var(--line); border-radius:20px; box-shadow:0 4px 14px rgba(80,50,20,.07); }
+  label.big { font-size:19px; color:var(--ink); }
+  textarea#txt { border:3px solid #e8434f; border-radius:14px; background:#fffafa; box-shadow:0 0 0 4px rgba(232,67,79,.12); }
+  textarea#txt:focus { border-color:#d81f2d; box-shadow:0 0 0 5px rgba(232,67,79,.22); }
+  .jamo b { color:var(--ink); }
+  .opts label { color:var(--ink); }
+  .opts input[type=checkbox] { accent-color:var(--accent); width:18px; height:18px; }
+  canvas#label { border-radius:12px; box-shadow:0 0 0 6px #fff, 0 6px 22px rgba(60,30,90,.18); }
+  button { border-radius:999px; font-size:18px; padding:11px 22px; background:var(--accent); box-shadow:0 3px 0 #23124a; }
+  button:active { transform:translateY(2px); box-shadow:0 1px 0 #23124a; }
+  button.ghost { background:#fff; color:var(--ink); border:2px solid #d9cdea; box-shadow:0 3px 0 #e4dcef; }
+  #nbPrint { background:var(--pink); box-shadow:0 3px 0 #c95467; font-size:20px; }
+  .credit { color:#8d80a3; }
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 </head>
 <body>
 <main>
 <div class="colL">
-  <h1>지문자 라벨 만들기</h1>
-  <p class="sub">님봇 B1/B21 프린터로 바로 인쇄할 수 있어요. 한글·영어 알파벳·숫자(1~10)를 입력하면 지문자·지숫자 손 모양으로 바꿔 5 × 3 cm 라벨 이미지로 저장합니다.</p>
+  <h1><span class="medal">🏅</span>지문자 스티커 제작존</h1>
+  <p class="sub">내 이름을 지문자로 만드는 <b>나만의 스티커 만들기!</b> 한글·알파벳·숫자(1~10)를 입력하면 5 × 3 cm 라벨로 바로 인쇄돼요.</p>
 
   <div class="card">
     <label class="big" for="txt">글자 입력</label>
@@ -82,16 +108,6 @@
         <select id="optDpi">
           <option value="300" selected>300 dpi (591×354)</option>
           <option value="600">600 dpi (1181×709)</option>
-        </select>
-      </label>
-      <label>배경
-        <select id="optBg">
-          <option value="#ffffff" selected>흰색</option>
-          <option value="transparent">투명</option>
-          <option value="#fff6d6">연노랑</option>
-          <option value="#e6f2ff">연파랑</option>
-          <option value="#eaf7e6">연초록</option>
-          <option value="#fde8ee">연분홍</option>
         </select>
       </label>
     </div>
@@ -214,7 +230,7 @@ function decompose(text, silentO){
   return {groups: out, skipped: [...skipped]};
 }
 
-function render(c = canvas, dpi = +$("optDpi").value, bg = $("optBg").value, maxW = Infinity){
+function render(c = canvas, dpi = +$("optDpi").value, bg = "#ffffff", maxW = Infinity){
   const ctx = c.getContext("2d");
   const W = Math.min(Math.round(5/2.54*dpi), maxW), H = Math.round(3/2.54*dpi);
   c.width = W; c.height = H;
@@ -423,7 +439,7 @@ $("full").onclick = async () => {
 document.addEventListener("fullscreenchange", updateFullBtn);
 document.addEventListener("webkitfullscreenchange", updateFullBtn);
 document.addEventListener("keydown", e => { if (e.key === "Escape") $("viewer").hidden = true; });
-["txt","optWord","optJamo","optSilentO","optBorder","optDpi","optBg","optLabel"].forEach(id => {
+["txt","optWord","optJamo","optSilentO","optBorder","optDpi","optLabel"].forEach(id => {
   $(id).addEventListener("input", () => render()); $(id).addEventListener("change", () => render());
 });
 
